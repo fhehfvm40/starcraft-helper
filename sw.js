@@ -1,16 +1,16 @@
-const CACHE_NAME = 'starcraft-helper-v1';
+const CACHE_NAME = 'starcraft-helper-v2';
 const ASSETS = [
-  './',
-  './index.html',
-  './manifest.json',
-  './icon-192.png',
-  './icon-512.png'
+  '/starcraft-helper/',
+  '/starcraft-helper/index.html',
+  '/starcraft-helper/manifest.json',
+  '/starcraft-helper/icon-192.png',
+  '/starcraft-helper/icon-512.png'
 ];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(ASSETS);
+      return cache.addAll(ASSETS).catch(() => {});
     })
   );
   self.skipWaiting();
