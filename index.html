@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>스타크래프트 단축키 & 빌드 가이드 (밀리 & 빨무)</title>
+  
+  <!-- PWA (모바일/PC 어플 설정) -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0b0f19">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="스타가이드">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --card-bg: #151c2c;
+      --card-hover: #1b2438;
+      --text: #e2e8f0;
+      --text-muted: #94a3b8;
+      --primary: #38bdf8;
+      --terran: #3b82f6;
+      --protoss: #eab308;
+      --zerg: #a855f7;
+      --key-bg: #1e293b;
+      --key-border: #475569;
+      --key-text: #f8fafc;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Malgun Gothic", sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      padding: 24px 16px;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    h1 {
+      font-size: 2.2rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #38bdf8, #818cf8, #f87171);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    /* 메인 뷰 모드 토글 (단축키 vs 정석 vs 빨무) */
+    .view-toggle {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 18px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .toggle-btn {
+      padding: 10px 20px;
+      border-radius: 9999px;
+      border: 1px solid #334155;
+      background: #111827;
+      color: #94a3b8;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .toggle-btn.active {
+      background: #2563eb;
+      color: #fff;
+      border-color: #3b82f6;
+      box-shadow: 0 0 15px rgba(37, 99, 235, 0.4);
+    }
+
+    .toggle-btn.fast.active {
+      background: #dc2626;
+      border-color: #ef4444;
+      box-shadow: 0 0 15px rgba(220, 38, 38, 0.4);
+    }
+
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .search-box {
+      width: 100%;
+      position: relative;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 12px 16px 12px 42px;
+      border-radius: 10px;
+      border: 1px solid #334155;
+      background-color: #111827;
+      color: #fff;
+      font-size: 1rem;
+      outline: none;
+      transition: all 0.2s;
+    }
+
+    .search-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-size: 1.1rem;
+    }
+
+    .filter-tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .tab-btn {
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #111827;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+
+    .tab-btn:hover {
+      background: #1e293b;
+      color: #fff;
+    }
+
+    .tab-btn.active {
+      background: #334155;
+      color: #fff;
+      border-color: #475569;
+    }
+
+    /* 그리드 */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 12px;
+    }
+
+    .card {
+      background-color: var(--card-bg);
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: all 0.15s;
+    }
+
+    .card:hover {
+      background-color: var(--card-hover);
+      border-color: #334155;
+      transform: translateY(-1px);
+    }
+
+    .card-info {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .card-title {
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: 700;
+      display: inline-block;
+      width: fit-content;
+    }
+
+    .badge-common { background: rgba(56, 189, 248, 0.15); color: var(--primary); }
+    .badge-terran { background: rgba(59, 130, 246, 0.15); color: #60a5fa; }
+    .badge-protoss { background: rgba(234, 179, 8, 0.15); color: #facc15; }
+    .badge-zerg { background: rgba(168, 85, 247, 0.15); color: #c084fc; }
+
+    .key-badge {
+      background-color: var(--key-bg);
+      border: 1px solid var(--key-border);
+      color: var(--key-text);
+      padding: 5px 9px;
+      border-radius: 6px;
+      font-family: monospace;
+      font-weight: 700;
+      font-size: 0.9rem;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+      white-space: nowrap;
+    }
+
+    /* 빌드 가이드 카드 */
+    .build-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 16px;
+    }
+
+    .build-card {
+      background-color: var(--card-bg);
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 16px;
+      transition: all 0.2s;
+    }
+
+    .build-card:hover {
+      border-color: #475569;
+      transform: translateY(-2px);
+    }
+
+    .build-card.terran { border-top: 3px solid #3b82f6; }
+    .build-card.protoss { border-top: 3px solid #eab308; }
+    .build-card.zerg { border-top: 3px solid #a855f7; }
+
+    .build-header {
+      margin-bottom: 12px;
+    }
+
+    .build-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-top: 4px;
+      color: #fff;
+    }
+
+    .build-desc {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+      line-height: 1.4;
+    }
+
+    .build-steps {
+      list-style: none;
+      background: #0f172a;
+      border-radius: 8px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .build-steps li {
+      font-size: 0.88rem;
+      color: #cbd5e1;
+      display: flex;
+      gap: 8px;
+      line-height: 1.4;
+    }
+
+    .build-steps li::before {
+      content: "•";
+      color: var(--primary);
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <!-- PWA 설치 유도 버튼 (크롬/엣지/안드로이드 감지 시 표시) -->
+      <div id="pwaInstallBanner" style="display:none; background:#1e293b; border:1px solid #38bdf8; border-radius:10px; padding:10px 16px; margin-bottom:16px;">
+        <span style="font-size:0.9rem; color:#f8fafc; font-weight:600;">📱 스마트폰/PC에 앱(어플)으로 설치할 수 있습니다!</span>
+        <button id="btnInstallApp" style="margin-left:12px; background:#0284c7; color:#fff; border:none; padding:6px 14px; border-radius:6px; font-weight:bold; cursor:pointer;">📲 바로 설치하기</button>
+      </div>
+
+      <h1>STARCRAFT 가이드 (밀리 & 빨무)</h1>
+      <p class="subtitle">전 종족 핵심 단축키 & 정석 / 빠른무한 빌드오더 완전 정복</p>
+      
+      <div class="view-toggle">
+        <button class="toggle-btn" id="btnShowKeys" onclick="setMode('keys')">⌨️ 단축키 목록</button>
+        <button class="toggle-btn" id="btnShowMelee" onclick="setMode('melee')">📋 밀리 정석 빌드</button>
+        <button class="toggle-btn fast active" id="btnShowFast" onclick="setMode('fast')">🔥 빠른무한(빨무) 빌드</button>
+      </div>
+    </header>
+
+    <div class="controls">
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="searchInput" class="search-input" placeholder="유닛명, 건물명, 단축키, 빌드 검색... (예: 3넥, 4팩, 뮤탈, 마린)">
+      </div>
+      <div class="filter-tabs">
+        <button class="tab-btn active" onclick="filterRace('all')">전체</button>
+        <button class="tab-btn" onclick="filterRace('terran')">테란 (Terran)</button>
+        <button class="tab-btn" onclick="filterRace('protoss')">프로토스 (Protoss)</button>
+        <button class="tab-btn" onclick="filterRace('zerg')">저그 (Zerg)</button>
+        <button class="tab-btn" onclick="filterRace('common')">공통 제어</button>
+      </div>
+    </div>
+
+    <!-- 단축키 리스트 영역 -->
+    <div id="keysView" class="grid" style="display: none;"></div>
+
+    <!-- 밀리 정석 영역 -->
+    <div id="meleeView" class="build-grid" style="display: none;"></div>
+
+    <!-- 빨무 빌드 영역 -->
+    <div id="fastView" class="build-grid"></div>
+  </div>
+
+  <script>
+    const keysData = [
+      { race: 'common', cat: '명령', name: '공격 이동 (Attack)', key: 'A' },
+      { race: 'common', cat: '명령', name: '정지 (Stop)', key: 'S' },
+      { race: 'common', cat: '명령', name: '위치 고수 (Hold)', key: 'H' },
+      { race: 'common', cat: '명령', name: '순찰 (Patrol)', key: 'P' },
+      { race: 'common', cat: '제어', name: '부대 지정', key: 'Ctrl + 1~0' },
+      { race: 'common', cat: '제어', name: '부대 호출 (2번 점프)', key: '1 ~ 0' },
+      { race: 'common', cat: '제어', name: '화면 지정 / 이동', key: 'Shift+F2~F4 / F2~F4' },
+
+      // 테란
+      { race: 'terran', cat: '건물(B)', name: '커맨드 센터', key: 'B → C' },
+      { race: 'terran', cat: '건물(B)', name: '서플라이 디포', key: 'B → S' },
+      { race: 'terran', cat: '건물(B)', name: '배럭스', key: 'B → B' },
+      { race: 'terran', cat: '건물(B)', name: '리파이너리 (가스)', key: 'B → R' },
+      { race: 'terran', cat: '건물(B)', name: '엔지니어링 베이', key: 'B → E' },
+      { race: 'terran', cat: '건물(B)', name: '미사일 터렛', key: 'B → T' },
+      { race: 'terran', cat: '건물(B)', name: '벙커', key: 'B → U' },
+      { race: 'terran', cat: '건물(B)', name: '아카데미', key: 'B → A' },
+      { race: 'terran', cat: '건물(V)', name: '팩토리', key: 'V → F' },
+      { race: 'terran', cat: '건물(V)', name: '스타포트', key: 'V → S' },
+      { race: 'terran', cat: '건물(V)', name: '사이언스 퍼실리티', key: 'V → I' },
+      { race: 'terran', cat: '건물(V)', name: '아머리', key: 'V → A' },
+      { race: 'terran', cat: '유닛', name: 'SCV (일꾼)', key: 'S' },
+      { race: 'terran', cat: '유닛', name: '마린', key: 'M' },
+      { race: 'terran', cat: '유닛', name: '메딕', key: 'C' },
+      { race: 'terran', cat: '유닛', name: '벌처', key: 'V' },
+      { race: 'terran', cat: '유닛', name: '시즈 탱크', key: 'T' },
+      { race: 'terran', cat: '유닛', name: '골리앗', key: 'G' },
+      { race: 'terran', cat: '유닛', name: '레이스', key: 'W' },
+      { race: 'terran', cat: '유닛', name: '드랍쉽', key: 'D' },
+      { race: 'terran', cat: '유닛', name: '사이언스 베슬', key: 'V' },
+      { race: 'terran', cat: '유닛', name: '배틀크루저', key: 'B' },
+      { race: 'terran', cat: '스킬', name: '시즈 모드 (시즈/탱크)', key: 'O / D' },
+      { race: 'terran', cat: '스킬', name: '스파이더 마인 매설', key: 'I' },
+      { race: 'terran', cat: '스킬', name: '스팀팩', key: 'T' },
+      { race: 'terran', cat: '스킬', name: '스캔 (컴샛 스테이션)', key: 'S' },
+
+      // 프로토스
+      { race: 'protoss', cat: '건물(B)', name: '넥서스', key: 'B → C' },
+      { race: 'protoss', cat: '건물(B)', name: '파일런', key: 'B → P' },
+      { race: 'protoss', cat: '건물(B)', name: '게이트웨이', key: 'B → G' },
+      { race: 'protoss', cat: '건물(B)', name: '어시밀레이터 (가스)', key: 'B → A' },
+      { race: 'protoss', cat: '건물(B)', name: '포지', key: 'B → F' },
+      { race: 'protoss', cat: '건물(B)', name: '포톤 캐논', key: 'B → C' },
+      { race: 'protoss', cat: '건물(B)', name: '사이버네틱스 코어', key: 'B → B' },
+      { race: 'protoss', cat: '건물(V)', name: '로보틱스 퍼실리티', key: 'V → R' },
+      { race: 'protoss', cat: '건물(V)', name: '스타게이트', key: 'V → S' },
+      { race: 'protoss', cat: '건물(V)', name: '시타델 오브 아둔', key: 'V → C' },
+      { race: 'protoss', cat: '건물(V)', name: '로보틱스 서포트 베이', key: 'V → B' },
+      { race: 'protoss', cat: '건물(V)', name: '템플러 아카이브', key: 'V → A' },
+      { race: 'protoss', cat: '유닛', name: '프로브 (일꾼)', key: 'P' },
+      { race: 'protoss', cat: '유닛', name: '질럿', key: 'Z' },
+      { race: 'protoss', cat: '유닛', name: '드라군', key: 'D' },
+      { race: 'protoss', cat: '유닛', name: '하이 템플러', key: 'T' },
+      { race: 'protoss', cat: '유닛', name: '다크 템플러', key: 'K' },
+      { race: 'protoss', cat: '유닛', name: '셔틀', key: 'S' },
+      { race: 'protoss', cat: '유닛', name: '리버', key: 'V' },
+      { race: 'protoss', cat: '유닛', name: '옵저버', key: 'O' },
+      { race: 'protoss', cat: '유닛', name: '커세어', key: 'O' },
+      { race: 'protoss', cat: '유닛', name: '캐리어', key: 'C' },
+      { race: 'protoss', cat: '유닛', name: '아비터', key: 'A' },
+      { race: 'protoss', cat: '스킬', name: '사이오닉 스톰', key: 'T' },
+      { race: 'protoss', cat: '스킬', name: '아칸 합체', key: 'C' },
+      { race: 'protoss', cat: '스킬', name: '스캐럽 충전 (리버)', key: 'O' },
+      { race: 'protoss', cat: '스킬', name: '인터셉터 생산 (캐리어)', key: 'I' },
+
+      // 저그
+      { race: 'zerg', cat: '건물(B)', name: '해처리', key: 'B → H' },
+      { race: 'zerg', cat: '건물(B)', name: '크립 콜로니', key: 'B → C' },
+      { race: 'zerg', cat: '건물(B)', name: '스포닝 풀', key: 'B → S' },
+      { race: 'zerg', cat: '건물(B)', name: '익스트랙터 (가스)', key: 'B → E' },
+      { race: 'zerg', cat: '건물(B)', name: '에볼루션 챔버', key: 'B → V' },
+      { race: 'zerg', cat: '건물(B)', name: '성큰 콜로니 변태', key: 'U' },
+      { race: 'zerg', cat: '건물(V)', name: '히드라리스크 덴', key: 'V → D' },
+      { race: 'zerg', cat: '건물(V)', name: '스파이어', key: 'V → S' },
+      { race: 'zerg', cat: '건물(V)', name: '퀸즈 네스트', key: 'V → Q' },
+      { race: 'zerg', cat: '건물(V)', name: '디파일러 마운드', key: 'V → D' },
+      { race: 'zerg', cat: '건물(V)', name: '울트라리스크 케이번', key: 'V → U' },
+      { race: 'zerg', cat: '라바(S)', name: '드론 (일꾼)', key: 'S → D' },
+      { race: 'zerg', cat: '라바(S)', name: '오버로드', key: 'S → O' },
+      { race: 'zerg', cat: '라바(S)', name: '저글링', key: 'S → Z' },
+      { race: 'zerg', cat: '라바(S)', name: '히드라리스크', key: 'S → H' },
+      { race: 'zerg', cat: '라바(S)', name: '뮤탈리스크', key: 'S → M' },
+      { race: 'zerg', cat: '라바(S)', name: '스커지', key: 'S → S' },
+      { race: 'zerg', cat: '라바(S)', name: '울트라리스크', key: 'S → U' },
+      { race: 'zerg', cat: '라바(S)', name: '디파일러', key: 'S → F' },
+      { race: 'zerg', cat: '스킬', name: '럴커 변태 (히드라)', key: 'L' },
+      { race: 'zerg', cat: '스킬', name: '버로우 (땅파기)', key: 'U' },
+      { race: 'zerg', cat: '스킬', name: '다크 스웜', key: 'W' },
+      { race: 'zerg', cat: '스킬', name: '플레이그', key: 'G' },
+      { race: 'zerg', cat: '스킬', name: '컨슘 (마나 회복)', key: 'C' }
+    ];
+
+    const meleeBuilds = [
+      {
+        race: 'terran',
+        title: '1배럭 더블 (대 저그전/토스전 정석)',
+        desc: '안정적으로 앞마당을 먹으며 빠르게 자원을 활성화하는 대표 국밥 빌드',
+        steps: [
+          '9/10 : 서플라이 디포',
+          '11/18 : 배럭스 건설',
+          '12/18 : 정찰 (SCV 파견)',
+          '14/18 : 마린 1기 생산',
+          '15/18 : 커맨드 센터 (앞마당)',
+          '16/18 : 벙커 건설 (앞마당 입구 수비)',
+          '16/18 : 2번째 서플라이 디포',
+          '17/18 : 리파이너리 (가스 채취)',
+          '이후 : 팩토리 → 아카데미 또는 스타포트 연계'
+        ]
+      },
+      {
+        race: 'terran',
+        title: '원팩 원스타 (대 토스전 / 게릴라)',
+        desc: '빠른 드랍쉽과 탱크/벌처로 상대 진영을 흔들거나 수송 기습을 노리는 빌드',
+        steps: [
+          '9/10 : 서플라이 디포',
+          '11/18 : 배럭스 건설',
+          '12/18 : 가스 (리파이너리)',
+          '15/18 : 팩토리 건설 & 서플라이 디포',
+          '팩토리 완성 즉시 : 스타포트 건설 + 애드온(머신샵)',
+          '머신샵 완성 : 마인 / 속업 연구, 시즈모드',
+          '스타포트 완성 : 드랍쉽 생산',
+          '탱크 2기 + 벌처 탑승 후 상대 본진/앞마당 기습 드랍'
+        ]
+      },
+      {
+        race: 'terran',
+        title: '투팩토리 타이밍 러시 (대 토스전 공격형)',
+        desc: '앞마당 전 빠른 2팩토리에서 탱크 마인 벌처를 모아 앞마당 토스를 압박',
+        steps: [
+          '9/10 : 서플라이 디포',
+          '11/18 : 배럭스 & 12 가스',
+          '15/18 : 팩토리 1개 건설',
+          '17/18 : 서플라이 디포',
+          '팩토리 완성 즉시 : 2번째 팩토리 + 1머신샵',
+          '마인 개발 완료 및 시즈 탱크 2~3기 타이밍에 진출'
+        ]
+      },
+      {
+        race: 'protoss',
+        title: '원게이트 더블 (대 테란전 정석)',
+        desc: '드라군으로 입구를 수비하며 앞마당 넥서스를 빠르게 올리는 정석 빌드',
+        steps: [
+          '8/9 : 파일런',
+          '10/18 : 게이트웨이',
+          '11/18 : 어시밀레이터 (가스)',
+          '13/18 : 사이버네틱스 코어',
+          '14/18 : 질럿 1기 생산 (정찰 겸 수비)',
+          '15/18 : 2번째 파일런',
+          '코어 완성 즉시 : 드라군 생산 + 사거리 사업 연구',
+          '20/26 : 앞마당 넥서스 소환',
+          '23/26 : 로보틱스 퍼실리티 건설 (옵저버 테크)'
+        ]
+      },
+      {
+        race: 'protoss',
+        title: '포지 더블넥서스 (대 저그전 국민 빌드)',
+        desc: '앞마당에 포지와 캐논을 지어 저글링을 막고 안전하게 멀티를 활성화',
+        steps: [
+          '8/9 : 파일런 (앞마당 입구 부근 심시티)',
+          '9/10 : 프로브 정찰',
+          '10/18 : 포지 건설',
+          '12/18 : 앞마당 넥서스 소환',
+          '13/18 : 포톤 캐논 1~2개 소환 (저글링 난입 차단)',
+          '14/18 : 게이트웨이 & 15 파일런',
+          '16/18 : 가스(어시밀레이터) → 코어 → 스타게이트 (커세어)'
+        ]
+      },
+      {
+        race: 'protoss',
+        title: '다크 템플러 기습 (전 종족전 깜짝 카드)',
+        desc: '빠른 아둔-템플러 아카이브로 탐지기가 없는 상대를 찌르는 날빌/전략',
+        steps: [
+          '8/9 : 파일런',
+          '10/18 : 게이트웨이 & 11 가스 (일꾼 3기)',
+          '13/18 : 사이버네틱스 코어',
+          '15/18 : 파일런 & 드라군 1기',
+          '코어 완성 : 시타델 오브 아둔',
+          '아둔 완성 : 템플러 아카이브 건설',
+          '아카이브 완성 즉시 : 다크 템플러 2기 동시 생산 후 상대 본진 침투'
+        ]
+      },
+      {
+        race: 'zerg',
+        title: '12앞마당 (12앞 해처리 - 만능 정석)',
+        desc: '초반 미네랄을 모아 앞마당에 2번째 해처리를 펴는 저그의 기본이자 핵심',
+        steps: [
+          '9/9 : 오버로드 생산',
+          '12/18 : 앞마당 해처리 건설',
+          '11/18 : 스포닝 풀 건설',
+          '11/18 : 가스 (익스트랙터)',
+          '풀 완성 시점 : 저글링 4~6기 생산 (정찰 & 입구 수비)',
+          '가스 100 : 레어(Lair) 업그레이드 또는 발업',
+          '레어 완성 : 스파이어(뮤탈리스크) 테크'
+        ]
+      },
+      {
+        race: 'zerg',
+        title: '9드론 스포닝풀 (대 저그전/초반 공격형)',
+        desc: '빠른 저글링으로 상대방 일꾼을 잡거나 초반 허를 찌르는 속도전 빌드',
+        steps: [
+          '9/9 : 스포닝 풀 즉시 건설 (드론 9기 상태)',
+          '8/9 : 드론 1기 추가',
+          '9/9 : 오버로드 생산',
+          '풀 완성 즉시 : 저글링 6기(3알) 동시 생산',
+          '저글링 달려서 상대 기지 압박',
+          '이후 상황 보며 앞마당 해처리 또는 가스 채취'
+        ]
+      },
+      {
+        race: 'zerg',
+        title: '5뮤탈/9뮤탈 올인 및 짤짤이 (대 테란/토스)',
+        desc: '빠른 스파이어 후 뮤탈리스크 컨트롤로 SCV 및 마린을 갉아먹는 빌드',
+        steps: [
+          '12/18 : 앞마당 해처리',
+          '11/18 : 스포닝 풀',
+          '11/18 : 익스트랙터',
+          '스포닝풀 완성 : 저글링 4기 + 레어 업그레이드',
+          '레어 50% 진행 : 3번째 해처리 추가',
+          '레어 완성 즉시 : 스파이어 건설 + 라바 모으기',
+          '스파이어 완성 즉시 : 뮤탈리스크 6~9기 한 번에 부화 후 짤짤이 공격'
+        ]
+      }
+    ];
+
+    const fastBuilds = [
+      {
+        race: 'protoss',
+        title: '빨무 3넥서스 운영 (안정형 토스 정석)',
+        desc: '프로브 펌핑과 자원력을 극대화하여 중후반 물량전을 압도하는 국밥 운영',
+        steps: [
+          '8/9 : 파일런 1개 소환',
+          '9/18 : 프로브 1기 생산 즉시 미네랄 400 모으기',
+          '13/18 : 2번째 넥서스 소환 (본진 미네랄 뒤편)',
+          '16/18 : 3번째 넥서스 소환 (트리플 넥서스)',
+          '17/18 : 파일런 추가 + 포지 1개 건설 (입구 캐논 2~3개 방어)',
+          '포지 완성 : 게이트웨이 4~6개 동시 증설 + 가스 채취',
+          '이후 코어 → 아둔/로보틱스 올리며 질럿/드라군 쏟아내기'
+        ]
+      },
+      {
+        race: 'protoss',
+        title: '빨무 4게이트 질럿 러시 (초반 압박형)',
+        desc: '초반 빠른 4게이트웨이에서 질럿을 쏟아부어 상대 일꾼을 털거나 한 명 아웃',
+        steps: [
+          '8/9 : 파일런',
+          '9/18 : 1게이트웨이',
+          '10/18 : 2게이트웨이',
+          '11/18 : 3게이트, 4게이트웨이 연속 소환',
+          '12/18 : 파일런 2개 연속 추가 (인구 막힘 방지)',
+          '게이트 완성 즉시 질럿 4기 동시 펌핑 후 팀원과 함께 1명 집중 공격',
+          '공격 성공 후 2~3번째 넥서스 올리며 운영 전환'
+        ]
+      },
+      {
+        race: 'protoss',
+        title: '빨무 패스트 다크 / 리버 드랍 (전략형)',
+        desc: '탐지기가 늦는 테란이나 해처리 위주 저그 본진을 단숨에 초토화',
+        steps: [
+          '8/9 : 파일런 & 10 게이트웨이',
+          '11/18 : 가스 (어시밀레이터 일꾼 3마리)',
+          '13/18 : 코어 & 파일런',
+          '코어 완성 즉시 : 시타델 오브 아둔 (또는 로보틱스)',
+          '아둔 완성 : 템플러 아카이브 건설 + 2게이트 추가',
+          '다크 템플러 4기 생산하여 상대 방어 없는 기지 난입'
+        ]
+      },
+      {
+        race: 'terran',
+        title: '빨무 4팩토리 골탱 (테란 대표 국민 빌드)',
+        desc: '빠른 4팩토리에서 골리앗과 시즈탱크를 모아 단단하게 진출하는 표준 빌드',
+        steps: [
+          '9/10 : 서플라이 디포',
+          '11/18 : 배럭스 & 12 가스 채취',
+          '15/18 : 팩토리 건설',
+          '팩토리 완성 즉시 : 머신샵(애드온) + 팩토리 3개 추가 (총 4팩토리)',
+          '서플라이 2개씩 미리 건설 (인구수 트이기)',
+          '머신샵 완성 : 탱크 시즈모드 & 마인 업그레이드',
+          '아머리 2개 건설하여 공/방 더블 업그레이드 가동',
+          '시즈탱크 4~6기 + 골리앗 1부대 조합으로 전진 라인 구축'
+        ]
+      },
+      {
+        race: 'terran',
+        title: '빨무 2커맨드 패스트 배틀크루저 (공중전)',
+        desc: '초반 입구를 벙커와 탱크로 단단히 걸어잠그고 빠른 야마토 배틀로 제공권 장악',
+        steps: [
+          '9/10 : 서플라이 & 11 배럭스',
+          '13/18 : 2번째 커맨드 센터 (자원 펌핑용)',
+          '14/18 : 가스 2개 모두 채취',
+          '16/18 : 팩토리 1개 → 완성 즉시 스타포트 3개 동시 건설',
+          '사이언스 퍼실리티 + 피직스 랩(물리실) 건설',
+          '스타포트 3개에서 배틀크루저 동시 생산 + 야마토 포 연구',
+          '입구는 벙커 2개 + 시즈탱크 2~3기로 절대 방어'
+        ]
+      },
+      {
+        race: 'zerg',
+        title: '빨무 3해처리 스파이어 (뮤탈리스크 폭격)',
+        desc: '빨무 저그의 꽃. 빠른 가스와 3해처리 라바에서 뮤탈을 뽑아 공중 장악',
+        steps: [
+          '9/9 : 오버로드',
+          '12/18 : 2번째 해처리 (본진 자원 근처)',
+          '13/18 : 스포닝 풀 & 익스트랙터(가스)',
+          '14/18 : 3번째 해처리 추가 (총 3해처리)',
+          '스포닝 풀 완성 즉시 : 레어(Lair) 업그레이드 + 저글링 4기(수비용)',
+          '레어 완성 즉시 : 스파이어 건설 + 가스 일꾼 풀 채취',
+          '스파이어 완성 타이밍 : 라바를 모아뒀다가 뮤탈 9~11기 한번에 생산',
+          '적 일꾼 짤짤이 및 팀원과 합세해 공중 제압'
+        ]
+      },
+      {
+        race: 'zerg',
+        title: '빨무 5해처리 땡히드라 물량 (지상 압도)',
+        desc: '뮤탈 대신 빠르게 5~7해처리를 늘려 끊임없이 쏟아지는 히드라 물량전',
+        steps: [
+          '9/9 : 오버로드',
+          '12/18 : 2해처리 & 13 스포닝 풀',
+          '14/18 : 3해처리 & 15 가스 채취',
+          '16/18 : 히드라리스크 덴 건설',
+          '18/26 : 4번째, 5번째 해처리 연속 추가',
+          '히드라 덴 완성 : 사업(사거리) & 발업(이속) 연구',
+          '해처리마다 오버로드와 히드라를 쉬지 않고 찍어내어 지상군 진출'
+        ]
+      }
+    ];
+
+    let currentMode = 'fast';
+    let currentRace = 'all';
+
+    function setMode(mode) {
+      currentMode = mode;
+      document.getElementById('btnShowKeys').classList.toggle('active', mode === 'keys');
+      document.getElementById('btnShowMelee').classList.toggle('active', mode === 'melee');
+      document.getElementById('btnShowFast').classList.toggle('active', mode === 'fast');
+      
+      document.getElementById('keysView').style.display = mode === 'keys' ? 'grid' : 'none';
+      document.getElementById('meleeView').style.display = mode === 'melee' ? 'grid' : 'none';
+      document.getElementById('fastView').style.display = mode === 'fast' ? 'grid' : 'none';
+      render();
+    }
+
+    function filterRace(race) {
+      currentRace = race;
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('onclick').includes(race));
+      });
+      render();
+    }
+
+    function render() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+
+      if (currentMode === 'keys') {
+        const filtered = keysData.filter(item => {
+          const matchRace = currentRace === 'all' || item.race === currentRace;
+          const matchQuery = !q || item.name.toLowerCase().includes(q) || item.key.toLowerCase().includes(q) || item.cat.toLowerCase().includes(q);
+          return matchRace && matchQuery;
+        });
+
+        const raceLabels = { terran: '테란', protoss: '토스', zerg: '저그', common: '공통' };
+        document.getElementById('keysView').innerHTML = filtered.map(item => `
+          <div class="card">
+            <div class="card-info">
+              <div><span class="badge badge-${item.race}">${raceLabels[item.race]}</span> <span style="font-size:0.75rem; color:var(--text-muted);">${item.cat}</span></div>
+              <span class="card-title">${item.name}</span>
+            </div>
+            <span class="key-badge">${item.key}</span>
+          </div>
+        `).join('');
+      } else {
+        const targetData = currentMode === 'fast' ? fastBuilds : meleeBuilds;
+        const targetView = currentMode === 'fast' ? 'fastView' : 'meleeView';
+
+        const filtered = targetData.filter(item => {
+          const matchRace = currentRace === 'all' || item.race === currentRace;
+          const allText = (item.title + ' ' + item.desc + ' ' + item.steps.join(' ')).toLowerCase();
+          const matchQuery = !q || allText.includes(q);
+          return matchRace && matchQuery;
+        });
+
+        const raceLabels = { terran: '테란', protoss: '프로토스', zerg: '저그' };
+        document.getElementById(targetView).innerHTML = filtered.map(item => `
+          <div class="build-card ${item.race}">
+            <div class="build-header">
+              <span class="badge badge-${item.race}">${raceLabels[item.race]}</span>
+              <div class="build-title">${item.title}</div>
+              <div class="build-desc">${item.desc}</div>
+            </div>
+            <ul class="build-steps">
+              ${item.steps.map(step => `<li>${step}</li>`).join('')}
+            </ul>
+          </div>
+        `).join('');
+      }
+    }
+
+    document.getElementById('searchInput').addEventListener('input', render);
+    render();
+
+    // PWA Service Worker 등록 & 앱 설치 지원
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    let deferredPrompt;
+    const installBanner = document.getElementById('pwaInstallBanner');
+    const btnInstall = document.getElementById('btnInstallApp');
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      if (installBanner) installBanner.style.display = 'block';
+    });
+
+    if (btnInstall) {
+      btnInstall.addEventListener('click', async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        if (outcome === 'accepted') {
+          installBanner.style.display = 'none';
+        }
+        deferredPrompt = null;
+      });
+    }
+  </script>
+</body>
+</html>
