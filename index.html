@@ -754,7 +754,9 @@
     // PWA Service Worker 등록 & 앱 설치 지원
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/starcraft-helper/sw.js', { scope: '/starcraft-helper/' }).catch(() => {});
+        navigator.serviceWorker.register('/starcraft-helper/sw.js?v=3', { scope: '/starcraft-helper/' }).then(reg => {
+          reg.update();
+        }).catch(() => {});
       });
     }
 
