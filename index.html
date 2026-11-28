@@ -6,12 +6,12 @@
   <title>스타크래프트 단축키 & 빌드 가이드 (밀리 & 빨무)</title>
   
   <!-- PWA (모바일/PC 어플 설정) -->
-  <link rel="manifest" href="manifest.json">
+  <link rel="manifest" href="/starcraft-helper/manifest.json">
   <meta name="theme-color" content="#0b0f19">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="스타가이드">
-  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="/starcraft-helper/icon-192.png">
   <style>
     :root {
       --bg: #0b0f19;
@@ -746,7 +746,7 @@
     // PWA Service Worker 등록 & 앱 설치 지원
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
+        navigator.serviceWorker.register('/starcraft-helper/sw.js', { scope: '/starcraft-helper/' }).catch(() => {});
       });
     }
 
