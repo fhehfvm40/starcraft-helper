@@ -293,9 +293,90 @@
     }
 
     .build-steps li::before {
-      content: "•";
-      color: var(--primary);
+      content: none;
+    }
+
+    .step-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      user-select: none;
+      padding: 3px 6px;
+      border-radius: 4px;
+      transition: background 0.15s;
+    }
+
+    .step-item:hover {
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .step-checkbox {
+      width: 16px;
+      height: 16px;
+      accent-color: #38bdf8;
+      cursor: pointer;
+    }
+
+    .step-text {
+      flex: 1;
+      font-size: 0.88rem;
+      color: #cbd5e1;
+      line-height: 1.4;
+      transition: all 0.2s;
+    }
+
+    .step-item.checked .step-text {
+      text-decoration: line-through;
+      color: #64748b;
+    }
+
+    /* 연습 횟수 바 */
+    .practice-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px dashed #334155;
+    }
+
+    .practice-count-badge {
+      font-size: 0.82rem;
+      color: #38bdf8;
       font-weight: bold;
+    }
+
+    .practice-btn-group {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn-practice {
+      border: none;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .btn-practice-plus {
+      background: #0284c7;
+      color: #fff;
+    }
+    .btn-practice-plus:hover {
+      background: #0369a1;
+    }
+
+    .btn-practice-reset {
+      background: #334155;
+      color: #94a3b8;
+    }
+    .btn-practice-reset:hover {
+      background: #475569;
+      color: #fff;
     }
   </style>
 </head>
@@ -778,18 +859,75 @@
         });
 
         const raceLabels = { terran: '테란', protoss: '프로토스', zerg: '저그' };
-        document.getElementById(targetView).innerHTML = filtered.map(item => `
-          <div class="build-card ${item.race}">
+        document.getElementById(targetView).innerHTML = filtered.map((item, bIndex) => {
+          const buildKey = 'practice_' + item.title.replace(/[^a-zA-Z0-9가-힣]/g, '');
+          const count = parseInt(localStorage.getItem(buildKey) || '0', 10);
+
+          return `
+          <div class="build-card ${item.race}" data-key="${buildKey}">
             <div class="build-header">
               <span class="badge badge-${item.race}">${raceLabels[item.race]}</span>
               <div class="build-title">${item.title}</div>
               <div class="build-desc">${item.desc}</div>
             </div>
             <ul class="build-steps">
-              ${item.steps.map(step => `<li>${step}</li>`).join('')}
+              ${item.steps.map((step, sIndex) => `
+                <li class="step-item" onclick="toggleStep(this)">
+                  <input type="checkbox" class="step-checkbox" onclick="event.stopPropagation(); toggleStep(this.parentElement)">
+                  <span class="step-text">${step}</span>
+                </li>
+              `).join('')}
             </ul>
+            <div class="practice-bar">
+              <span class="practice-count-badge" id="count-${buildKey}">🎯 연습 완료: <b>${count}</b>회</span>
+              <div class="practice-btn-group">
+                <button class="btn-practice btn-practice-plus" onclick="addPractice('${buildKey}', this.closest('.build-card'))">완료 +1</button>
+                <button class="btn-practice btn-practice-reset" onclick="resetPractice('${buildKey}', this.closest('.build-card'))">초기화</button>
+              </div>
+            </div>
           </div>
-        `).join('');
+        `}).join('');
+      }
+    }
+
+    // 단계별 체크박스 토글
+    function toggleStep(item) {
+      item.classList.toggle('checked');
+      const chk = item.querySelector('.step-checkbox');
+      if (chk) chk.checked = item.classList.contains('checked');
+    }
+
+    // 연습 횟수 추가 (+1 및 체크박스 초기화)
+    function addPractice(key, cardEl) {
+      let count = parseInt(localStorage.getItem(key) || '0', 10);
+      count += 1;
+      localStorage.setItem(key, count);
+      const badge = document.getElementById('count-' + key);
+      if (badge) badge.innerHTML = `🎯 연습 완료: <b>${count}</b>회`;
+
+      // 완료 축하 효과 및 체크박스 일괄 리셋
+      if (cardEl) {
+        cardEl.querySelectorAll('.step-item').forEach(it => {
+          it.classList.remove('checked');
+          const chk = it.querySelector('.step-checkbox');
+          if (chk) chk.checked = false;
+        });
+      }
+    }
+
+    // 연습 횟수 초기화
+    function resetPractice(key, cardEl) {
+      if (confirm('이 빌드의 연습 횟수와 체크를 초기화할까요?')) {
+        localStorage.setItem(key, 0);
+        const badge = document.getElementById('count-' + key);
+        if (badge) badge.innerHTML = `🎯 연습 완료: <b>0</b>회`;
+        if (cardEl) {
+          cardEl.querySelectorAll('.step-item').forEach(it => {
+            it.classList.remove('checked');
+            const chk = it.querySelector('.step-checkbox');
+            if (chk) chk.checked = false;
+          });
+        }
       }
     }
 
