@@ -492,6 +492,7 @@ $fastBuilds = @(
 
 $currentMode = "Fast" # Keys, Melee, Fast
 $currentFilter = "전체"
+$practiceCounts = @{}
 
 function Update-Display {
     $listContainer.Children.Clear()
@@ -609,24 +610,96 @@ function Update-Display {
             $descText.TextWrapping = [System.Windows.TextWrapping]::Wrap
             [void]$cardSp.Children.Add($descText)
 
-            # 단계 리스트
+            # 단계 리스트 (체크박스형)
             $stepBox = New-Object System.Windows.Controls.Border
             $stepBox.Background = New-Object System.Windows.Media.SolidColorBrush([System.Windows.Media.Color]::FromArgb(200, 15, 23, 42))
             $stepBox.CornerRadius = New-Object System.Windows.CornerRadius(4)
             $stepBox.Padding = New-Object System.Windows.Thickness(8, 6, 8, 6)
             $stepSp = New-Object System.Windows.Controls.StackPanel
+            $checkBoxList = New-Object System.Collections.Generic.List[System.Windows.Controls.CheckBox]
 
             for ($i = 0; $i -lt $b.Steps.Count; $i++) {
-                $stepRow = New-Object System.Windows.Controls.TextBlock
-                $stepRow.Text = "• " + $b.Steps[$i]
-                $stepRow.FontSize = 11
-                $stepRow.Foreground = [System.Windows.Media.Brushes]::GhostWhite
-                $stepRow.Margin = New-Object System.Windows.Thickness(0, 1.5, 0, 1.5)
-                $stepRow.TextWrapping = [System.Windows.TextWrapping]::Wrap
-                [void]$stepSp.Children.Add($stepRow)
+                $chk = New-Object System.Windows.Controls.CheckBox
+                $chk.Content = $b.Steps[$i]
+                $chk.FontSize = 11
+                $chk.Foreground = [System.Windows.Media.Brushes]::GhostWhite
+                $chk.Margin = New-Object System.Windows.Thickness(0, 2, 0, 2)
+                $chk.Cursor = [System.Windows.Input.Cursors]::Hand
+                
+                # 체크 시 취소선 효과
+                $chk.Add_Checked({
+                    $this.Foreground = [System.Windows.Media.Brushes]::Gray
+                })
+                $chk.Add_Unchecked({
+                    $this.Foreground = [System.Windows.Media.Brushes]::GhostWhite
+                })
+
+                [void]$checkBoxList.Add($chk)
+                [void]$stepSp.Children.Add($chk)
             }
             $stepBox.Child = $stepSp
             [void]$cardSp.Children.Add($stepBox)
+
+            # 연습 횟수 바
+            $bTitle = $b.Title
+            if (-not $script:practiceCounts.ContainsKey($bTitle)) {
+                $script:practiceCounts[$bTitle] = 0
+            }
+
+            $barDock = New-Object System.Windows.Controls.DockPanel
+            $barDock.Margin = New-Object System.Windows.Thickness(0, 6, 0, 0)
+
+            $btnGroup = New-Object System.Windows.Controls.StackPanel
+            $btnGroup.Orientation = [System.Windows.Controls.Orientation]::Horizontal
+            [System.Windows.Controls.DockPanel]::SetDock($btnGroup, [System.Windows.Controls.Dock]::Right)
+
+            $btnPlus = New-Object System.Windows.Controls.Button
+            $btnPlus.Content = "완료 +1"
+            $btnPlus.Background = New-Object System.Windows.Media.SolidColorBrush([System.Windows.Media.Color]::FromArgb(255, 2, 132, 199))
+            $btnPlus.Foreground = [System.Windows.Media.Brushes]::White
+            $btnPlus.BorderThickness = New-Object System.Windows.Thickness(0)
+            $btnPlus.FontSize = 10
+            $btnPlus.FontWeight = [System.Windows.FontWeights]::Bold
+            $btnPlus.Padding = New-Object System.Windows.Thickness(6, 2, 6, 2)
+            $btnPlus.Margin = New-Object System.Windows.Thickness(0, 0, 4, 0)
+            $btnPlus.Cursor = [System.Windows.Input.Cursors]::Hand
+
+            $btnReset = New-Object System.Windows.Controls.Button
+            $btnReset.Content = "초기화"
+            $btnReset.Background = New-Object System.Windows.Media.SolidColorBrush([System.Windows.Media.Color]::FromArgb(255, 51, 65, 85))
+            $btnReset.Foreground = [System.Windows.Media.Brushes]::LightGray
+            $btnReset.BorderThickness = New-Object System.Windows.Thickness(0)
+            $btnReset.FontSize = 10
+            $btnReset.Padding = New-Object System.Windows.Thickness(6, 2, 6, 2)
+            $btnReset.Cursor = [System.Windows.Input.Cursors]::Hand
+
+            [void]$btnGroup.Children.Add($btnPlus)
+            [void]$btnGroup.Children.Add($btnReset)
+            [void]$barDock.Children.Add($btnGroup)
+
+            $countTxt = New-Object System.Windows.Controls.TextBlock
+            $countTxt.Text = "🎯 연습: " + $script:practiceCounts[$bTitle] + "회"
+            $countTxt.FontSize = 11
+            $countTxt.Foreground = [System.Windows.Media.Brushes]::SkyBlue
+            $countTxt.FontWeight = [System.Windows.FontWeights]::Bold
+            $countTxt.VerticalAlignment = [System.Windows.VerticalAlignment]::Center
+            [void]$barDock.Children.Add($countTxt)
+
+            # 이벤트 핸들러
+            $cBoxes = $checkBoxList
+            $cTxt = $countTxt
+            $btnPlus.Add_Click({
+                $script:practiceCounts[$bTitle] += 1
+                $cTxt.Text = "🎯 연습: " + $script:practiceCounts[$bTitle] + "회"
+                foreach ($c in $cBoxes) { $c.IsChecked = $false }
+            })
+            $btnReset.Add_Click({
+                $script:practiceCounts[$bTitle] = 0
+                $cTxt.Text = "🎯 연습: 0회"
+                foreach ($c in $cBoxes) { $c.IsChecked = $false }
+            })
+
+            [void]$cardSp.Children.Add($barDock)
 
             $card.Child = $cardSp
             [void]$listContainer.Children.Add($card)
